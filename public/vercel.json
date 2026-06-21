@@ -1,0 +1,12 @@
+{
+  "outputDirectory": "dist",
+  "framework": null,
+  "routes": [
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/skield-logo.png", "dest": "/skield-logo.png" },
+    { "src": "/favicon.png", "dest": "/favicon.png" },
+    { "src": "/app", "dest": "/index.html" },
+    { "src": "/app/(.*)", "dest": "/index.html" },
+    { "src": "/", "dest": "/landing.html" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/app", "destination": "/index.html" },
+    { "source": "/app/(.*)", "destination": "/index.html" }
+  ],
+  "routes": [
+    { "src": "^/$", "dest": "/landing.html" }
+  ]
+}

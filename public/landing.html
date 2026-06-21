@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Skyde</title>
+  <link rel="icon" href="/favicon.png"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+  <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600,700,800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg:#f0ede6;--bg2:#f8f5ee;--bg3:#e8e4dc;
+      --border:rgba(26,58,46,0.12);--border2:rgba(26,58,46,0.2);
+      --txt:#0d1f1a;--txt2:#4a5e58;--txt3:#9a8f7e;
+      --green:#1a3a2e;--gold:#c8a96e;--red:#8b3e2e;
+    }
+    body.dark{
+      --bg:#0d1410;--bg2:#121a16;--bg3:#1a2520;
+      --border:rgba(200,169,110,0.1);--border2:rgba(200,169,110,0.18);
+      --txt:#f0ede6;--txt2:rgba(240,237,230,0.55);--txt3:rgba(240,237,230,0.3);
+      --green:#c8a96e;--gold:#1a3a2e;
+    }
+    body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--txt);transition:background 0.2s,color 0.2s;overflow-x:hidden;}
+    button{font-family:"Inter",sans-serif;cursor:pointer;border:none;background:none;}
+    .nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:56px;background:#1a3a2e;}
+    .nav-logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#f8f5ee;letter-spacing:1px;cursor:pointer;}
+    .nav-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:28px;}
+    .nav-link{font-size:12px;color:rgba(248,245,238,0.45);cursor:pointer;transition:color 0.15s;}
+    .nav-link:hover{color:#f8f5ee;}
+    .nav-right{display:flex;align-items:center;gap:10px;}
+    .nav-live{display:flex;align-items:center;gap:6px;font-size:10px;color:#9de0c4;border:0.5px solid rgba(157,224,196,0.25);padding:4px 10px;border-radius:100px;}
+    .live-dot{width:5px;height:5px;border-radius:50%;background:#9de0c4;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+    .btn-theme{width:30px;height:30px;border-radius:50%;background:rgba(248,245,238,0.08);border:0.5px solid rgba(248,245,238,0.12);display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(248,245,238,0.45);}
+    .btn-launch{font-size:12px;font-weight:700;color:#1a3a2e;background:#c8a96e;padding:7px 16px;border-radius:5px;transition:opacity 0.15s;}
+    .btn-launch:hover{opacity:0.85;}
+    .hamburger{display:none;width:30px;height:30px;border-radius:6px;background:rgba(248,245,238,0.08);border:0.5px solid rgba(248,245,238,0.12);align-items:center;justify-content:center;font-size:16px;color:rgba(248,245,238,0.5);}
+    .mob-menu{display:none;position:fixed;top:56px;left:0;right:0;background:#1a3a2e;z-index:99;flex-direction:column;border-bottom:1px solid rgba(248,245,238,0.08);}
+    .mob-menu.open{display:flex;}
+    .mob-item{font-size:14px;color:rgba(248,245,238,0.55);padding:13px 24px;border-bottom:0.5px solid rgba(248,245,238,0.07);cursor:pointer;display:flex;align-items:center;gap:10px;}
+    .mob-item:hover{color:#f8f5ee;}
+    .page-section{display:none;}
+    .page-section.active{display:block;}
+    .home-body{padding:36px 48px 56px;display:flex;flex-direction:column;align-items:center;}
+    .ticket{width:100%;max-width:820px;background:var(--bg2);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,0.1);overflow:hidden;border:0.5px solid var(--border2);}
+    .ticket-header{background:#1a3a2e;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+    .ticket-header-sub{font-size:10px;letter-spacing:3px;color:rgba(248,245,238,0.35);text-transform:uppercase;margin-bottom:2px;}
+    .ticket-header-title{font-size:17px;font-weight:800;color:#f8f5ee;letter-spacing:2px;text-transform:uppercase;}
+    .ticket-live{display:flex;align-items:center;gap:6px;font-size:10px;color:#9de0c4;}
+    .ticket-route{padding:26px 32px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px dashed var(--border2);position:relative;overflow:hidden;background-image:url('/window.jpg');background-size:cover;background-position:center;}
+    .ticket-route::before{content:'';position:absolute;inset:0;background:rgba(240,237,230,0.82);transition:background 0.2s;}
+    body.dark .ticket-route::before{background:rgba(10,20,15,0.78);}
+    .ticket-route>*{position:relative;z-index:1;}
+    .route-label{font-size:9px;letter-spacing:2px;color:var(--txt3);text-transform:uppercase;margin-bottom:4px;text-shadow:0 1px 3px rgba(255,255,255,0.5);}
+    body.dark .route-label{text-shadow:0 1px 4px rgba(0,0,0,0.8);}
+    .route-code{font-size:50px;font-weight:800;color:#1a3a2e;letter-spacing:-2px;line-height:1;text-shadow:0 2px 8px rgba(255,255,255,0.4);}
+    body.dark .route-code{color:#c8a96e;text-shadow:0 2px 12px rgba(0,0,0,0.9);}
+    .route-city{font-size:12px;color:var(--txt3);margin-top:3px;text-shadow:0 1px 3px rgba(255,255,255,0.5);}
+    body.dark .route-city{text-shadow:0 1px 4px rgba(0,0,0,0.8);}
+    .route-mid{display:flex;flex-direction:column;align-items:center;gap:10px;}
+    .route-plane{font-size:24px;color:#1a3a2e;}
+    body.dark .route-plane{color:#c8a96e;}
+    .route-dashes{display:flex;align-items:center;gap:4px;}
+    .rdash{width:14px;height:1.5px;background:#c8a96e;border-radius:2px;}
+    .rdot{width:5px;height:5px;border-radius:50%;background:#c8a96e;}
+    .route-tag{font-size:9px;letter-spacing:2px;color:var(--txt3);text-transform:uppercase;}
+    .ticket-info{display:grid;grid-template-columns:repeat(4,1fr);background:#8b3e2e;}
+    .info-cell{padding:13px 20px;border-right:0.5px solid rgba(255,255,255,0.08);}
+    .info-cell:last-child{border-right:none;}
+    .info-lbl{font-size:9px;letter-spacing:1.5px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:4px;}
+    .info-val{font-size:13px;font-weight:700;color:#fff;letter-spacing:-0.2px;}
+    .ticket-body{padding:22px 32px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;}
+    .ticket-tagline h1{font-size:24px;font-weight:800;color:#1a3a2e;line-height:1.2;letter-spacing:-0.3px;margin-bottom:8px;max-width:340px;}
+    body.dark .ticket-tagline h1{color:#c8a96e;}
+    .ticket-tagline p{font-size:12px;color:var(--txt2);line-height:1.7;max-width:320px;}
+    .ticket-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex-shrink:0;}
+    .btn-board{font-size:13px;font-weight:700;color:#f8f5ee;background:#1a3a2e;padding:11px 26px;border-radius:7px;white-space:nowrap;transition:opacity 0.15s;}
+    body.dark .btn-board{background:#c8a96e;color:#1a3a2e;}
+    .btn-board:hover{opacity:0.8;}
+    .btn-docs-link{font-size:11px;color:var(--txt3);cursor:pointer;}
+    .btn-docs-link:hover{color:var(--txt);}
+    .ticket-barcode{padding:14px 32px;border-top:2px dashed var(--border2);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+    .barcode{display:flex;gap:2px;align-items:flex-end;}
+    .barcode span{background:#1a3a2e;border-radius:1px;width:3px;}
+    body.dark .barcode span{background:#c8a96e;}
+    .barcode-txt{font-size:8px;letter-spacing:3px;color:var(--txt3);text-transform:uppercase;margin-top:4px;}
+    .ticket-note{font-size:11px;color:var(--txt3);}
+    .ticket-id{font-family:monospace;font-size:11px;color:var(--txt3);}
+    .stats-strip{width:100%;max-width:820px;display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;gap:1px;background:var(--border2);border-radius:10px;overflow:hidden;border:0.5px solid var(--border2);position:relative;}
+    .stats-strip::before{content:'';position:absolute;inset:0;background-image:url('/globe.jpg');background-size:cover;background-position:center;opacity:0.07;transition:opacity 0.2s;pointer-events:none;z-index:0;}
+    body.dark .stats-strip::before{opacity:0.18;}
+    .stat-cell{background:var(--bg2);padding:14px 18px;position:relative;z-index:1;}
+    body.dark .stat-cell{background:rgba(18,26,22,0.85);}
+    .stat-lbl{font-size:9px;letter-spacing:1.5px;color:var(--txt3);text-transform:uppercase;margin-bottom:5px;}
+    .stat-val{font-size:19px;font-weight:700;color:#1a3a2e;letter-spacing:-0.5px;}
+    body.dark .stat-val{color:#c8a96e;}
+    .stat-val small{font-size:11px;font-weight:400;color:var(--txt3);}
+    .flow-grid{width:100%;max-width:820px;display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;gap:1px;background:var(--border);border-radius:10px;overflow:hidden;border:0.5px solid var(--border2);}
+    .flow-card{background:var(--bg2);padding:16px 18px;}
+    .flow-num{font-size:10px;font-weight:700;color:#c8a96e;letter-spacing:1px;margin-bottom:8px;}
+    .flow-title{font-size:12px;font-weight:700;color:#1a3a2e;margin-bottom:4px;}
+    body.dark .flow-title{color:#c8a96e;}
+    .flow-desc{font-size:11px;color:var(--txt2);line-height:1.55;}
+    .inner-page{padding:40px 48px;max-width:920px;margin:0 auto;}
+    .policies-wrap{padding:40px 48px;max-width:920px;margin:0 auto;}
+    .page-head{margin-bottom:26px;}
+    .page-head h2{font-size:26px;font-weight:800;color:#1a3a2e;letter-spacing:-0.5px;margin-bottom:5px;}
+    body.dark .page-head h2{color:#c8a96e;}
+    .page-head p{font-size:13px;color:var(--txt2);}
+    .metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border2);border-radius:12px;overflow:hidden;border:0.5px solid var(--border2);margin-bottom:24px;}
+    .metric-cell{background:var(--bg2);padding:20px 22px;}
+    .metric-lbl{font-size:9px;letter-spacing:1.5px;color:var(--txt3);text-transform:uppercase;margin-bottom:7px;}
+    .metric-val{font-size:24px;font-weight:700;color:#1a3a2e;letter-spacing:-1px;}
+    body.dark .metric-val{color:#c8a96e;}
+    .metric-val small{font-size:12px;color:var(--txt3);font-weight:400;}
+    .policy-row{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 0;border-bottom:0.5px solid var(--border);gap:16px;}
+    .policy-flight{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:3px;}
+    .policy-meta{font-size:12px;color:var(--txt3);line-height:1.6;}
+    .policy-status-active{font-size:10px;font-weight:700;color:#1a5c40;background:#d4f0e4;border:0.5px solid #9adbc0;padding:4px 12px;border-radius:100px;white-space:nowrap;}
+    body.dark .policy-status-active{color:#9de0c4;background:rgba(32,220,180,0.08);border-color:rgba(32,220,180,0.2);}
+    .policy-status-claimed{font-size:10px;font-weight:700;color:#1a5c40;background:#d4f0e4;border:0.5px solid #9adbc0;padding:4px 12px;border-radius:100px;white-space:nowrap;}
+    body.dark .policy-status-claimed{color:#9de0c4;background:rgba(32,220,180,0.08);border-color:rgba(32,220,180,0.2);}
+    .policy-status-denied{font-size:10px;font-weight:700;color:#7a1a1a;background:#f9e0e0;border:0.5px solid #e8b0b0;padding:4px 12px;border-radius:100px;white-space:nowrap;}
+    body.dark .policy-status-denied{color:#f09595;background:rgba(240,100,100,0.08);border-color:rgba(240,100,100,0.2);}
+    .policy-empty{text-align:center;padding:72px 24px;}
+    .policy-empty i{font-size:36px;color:var(--txt3);display:block;margin-bottom:14px;}
+    .policy-empty-title{font-size:15px;font-weight:700;color:var(--txt2);margin-bottom:6px;}
+    .policy-empty-desc{font-size:12px;color:var(--txt3);line-height:1.7;}
+    .docs-wrap{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 56px);}
+    .docs-sidebar{border-right:0.5px solid var(--border2);padding:22px 0;background:var(--bg2);}
+    .docs-sidebar-label{font-size:9px;letter-spacing:2px;color:var(--txt3);text-transform:uppercase;padding:0 18px;margin:14px 0 7px;}
+    .docs-nav-item{font-size:13px;color:var(--txt2);padding:8px 18px;cursor:pointer;display:flex;align-items:center;gap:8px;border-left:2px solid transparent;transition:all 0.12s;}
+    .docs-nav-item:hover{color:var(--txt);background:var(--bg3);}
+    .docs-nav-item.active{color:#1a3a2e;border-left-color:#1a3a2e;background:rgba(26,58,46,0.05);}
+    body.dark .docs-nav-item.active{color:#c8a96e;border-left-color:#c8a96e;background:rgba(200,169,110,0.06);}
+    .docs-content{padding:36px 48px;max-width:700px;}
+    .doc-tag{font-size:9px;letter-spacing:2px;color:var(--txt3);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:6px;}
+    .doc-card{background:var(--bg2);border:0.5px solid var(--border2);border-radius:10px;padding:20px 24px;margin-bottom:14px;}
+    .doc-title{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:10px;}
+    .doc-body{font-size:13px;color:var(--txt2);line-height:1.9;}
+    .doc-body h3{font-size:11px;font-weight:700;color:var(--txt);margin:14px 0 5px;text-transform:uppercase;letter-spacing:0.5px;}
+    .doc-body p{margin-bottom:10px;}
+    .doc-body code{font-family:"SF Mono",monospace;font-size:11px;background:var(--bg3);border:0.5px solid var(--border2);padding:2px 6px;border-radius:4px;color:#1a3a2e;}
+    body.dark .doc-body code{color:#c8a96e;}
+    .footer{border-top:0.5px solid var(--border2);display:flex;align-items:center;justify-content:space-between;padding:14px 48px;background:var(--bg2);}
+    .footer-txt{font-size:10px;color:var(--txt3);letter-spacing:0.3px;}
+    @media(max-width:768px){
+      .nav{padding:0 20px;}
+      .nav-links,.nav-live,.btn-launch{display:none;}
+      .hamburger{display:flex;}
+      .home-body{padding:20px 16px 40px;}
+      .ticket-header{padding:14px 20px;}
+      .ticket-route{padding:18px 20px;}
+      .route-code{font-size:36px;}
+      .ticket-info{grid-template-columns:repeat(2,1fr);}
+      .ticket-body{padding:16px 20px;flex-direction:column;align-items:flex-start;}
+      .ticket-actions{align-items:flex-start;}
+      .ticket-tagline h1{font-size:20px;}
+      .ticket-barcode{padding:12px 16px;}
+      .ticket-note{display:none;}
+      .stats-strip{grid-template-columns:repeat(2,1fr);}
+      .flow-grid{grid-template-columns:repeat(2,1fr);}
+      .inner-page,.policies-wrap{padding:24px 20px;}
+      .metrics-grid{grid-template-columns:repeat(2,1fr);}
+      .docs-wrap{grid-template-columns:1fr;}
+      .docs-sidebar{border-right:none;border-bottom:0.5px solid var(--border2);overflow-x:auto;display:flex;flex-wrap:nowrap;padding:6px 0;}
+      .docs-sidebar-label{display:none;}
+      .docs-nav-item{border-left:none;border-bottom:2px solid transparent;flex-shrink:0;padding:8px 12px;font-size:12px;}
+      .docs-nav-item.active{border-bottom-color:#1a3a2e;border-left:none;background:transparent;}
+      body.dark .docs-nav-item.active{border-bottom-color:#c8a96e;}
+      .docs-content{padding:22px 20px;}
+      .footer{padding:12px 20px;flex-direction:column;gap:4px;}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="showPage('home')">
+    <img src="/skyde-logo.png" style="width:28px;height:28px;object-fit:contain;border-radius:6px;flex-shrink:0;" alt="Skyde">
+    SKYDE
+  </div>
+  <div class="nav-links">
+    <span class="nav-link" onclick="showPage('pools')">Pools</span>
+    <span class="nav-link" onclick="showPage('docs')">Docs</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-live"><div class="live-dot"></div>GenLayer Testnet</div>
+    <button class="btn-theme" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme"><i class="ti ti-sun" id="theme-icon"></i></button>
+    <button class="btn-launch" onclick="window.location='/app'">Launch App</button>
+    <button class="hamburger" id="mob-btn" onclick="toggleMobMenu()" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+  </div>
+</nav>
+
+<div class="mob-menu" id="mob-menu">
+  <div class="mob-item" onclick="showPage('pools');toggleMobMenu()"><i class="ti ti-chart-bar"></i>Pools</div>
+  <div class="mob-item" onclick="showPage('docs');toggleMobMenu()"><i class="ti ti-book"></i>Docs</div>
+  <div class="mob-item" onclick="window.location='/app'"><i class="ti ti-rocket"></i>Launch App</div>
+</div>
+
+<!-- HOME -->
+<div class="page-section active" id="page-home">
+  <div class="home-body">
+    <div class="ticket">
+      <div class="ticket-header">
+        <div>
+          <div class="ticket-header-sub">Flight Insurance</div>
+          <div class="ticket-header-title">AI Governed Risk Protocol</div>
+        </div>
+        <div class="ticket-live"><div class="live-dot"></div>Live on GenLayer Testnet</div>
+      </div>
+      <div class="ticket-route">
+        <div>
+          <div class="route-label">Your flight</div>
+          <div class="route-code">YOUR</div>
+          <div class="route-city">Origin Airport</div>
+        </div>
+        <div class="route-mid">
+          <i class="ti ti-plane route-plane"></i>
+          <div class="route-dashes">
+            <div class="rdot"></div><div class="rdash"></div><div class="rdash"></div><div class="rdash"></div><div class="rdot"></div>
+          </div>
+          <div class="route-tag">AI Adjudicated</div>
+        </div>
+        <div style="text-align:right">
+          <div class="route-label">Destination</div>
+          <div class="route-code">DEST</div>
+          <div class="route-city">Destination Airport</div>
+        </div>
+      </div>
+      <div class="ticket-info">
+        <div class="info-cell"><div class="info-lbl">Premium</div><div class="info-val">You Choose</div></div>
+        <div class="info-cell"><div class="info-lbl">Coverage</div><div class="info-val">Up to 25x</div></div>
+        <div class="info-cell"><div class="info-lbl">Threshold</div><div class="info-val">60 to 180 min</div></div>
+        <div class="info-cell"><div class="info-lbl">Adjudicator</div><div class="info-val">TRUSTED AI CONSENSUS</div></div>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-tagline">
+          <h1>Insurance without intermediaries.</h1>
+          <p>AI governed risk pools evaluate flight delay claims in real time using live data. No adjusters, no oracles, no waiting. Ever.</p>
+        </div>
+        <div class="ticket-actions">
+          <button class="btn-board" onclick="window.location='/app'">Get covered</button>
+          <span class="btn-docs-link" onclick="showPage('docs')">Read the docs</span>
+        </div>
+      </div>
+      <div class="ticket-barcode">
+        <div>
+          <div class="barcode"><span style="height:18px"></span><span style="height:12px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:18px"></span><span style="height:10px"></span><span style="height:22px"></span><span style="height:16px"></span><span style="height:18px"></span><span style="height:12px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:22px"></span><span style="height:10px"></span><span style="height:18px"></span><span style="height:14px"></span><span style="height:20px"></span><span style="height:12px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:22px"></span><span style="height:10px"></span><span style="height:18px"></span><span style="height:14px"></span><span style="height:20px"></span></div>
+          <div class="barcode-txt">Skyde</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;text-align:right;">
+          <div class="ticket-note">Powered by GenLayer intelligent contracts</div>
+          <div class="ticket-id">SKD-XXXXXX</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-cell"><div class="stat-lbl">Pool Balance</div><div class="stat-val" id="pool-tvl"><small>Loading...</small></div></div>
+      <div class="stat-cell"><div class="stat-lbl">Free Liquidity</div><div class="stat-val" id="pool-free"><small>Loading...</small></div></div>
+      <div class="stat-cell"><div class="stat-lbl">Policies Issued</div><div class="stat-val" id="stat-policies"><small>Loading...</small></div></div>
+      <div class="stat-cell"><div class="stat-lbl">Human Involvement</div><div class="stat-val">0<small> sec</small></div></div>
+    </div>
+
+    <div class="flow-grid">
+      <div class="flow-card"><div class="flow-num">01</div><div class="flow-title">Write your policy</div><div class="flow-desc">Enter flight details and plain-English terms. Pay premium. Locks onchain.</div></div>
+      <div class="flow-card"><div class="flow-num">02</div><div class="flow-title">File a claim</div><div class="flow-desc">One transaction. 5 validators start evaluating in real time.</div></div>
+      <div class="flow-card"><div class="flow-num">03</div><div class="flow-title">AI reads live data</div><div class="flow-desc">LLM fetches real-time flight status and checks your policy terms.</div></div>
+      <div class="flow-card"><div class="flow-num">04</div><div class="flow-title">Automatic payout</div><div class="flow-desc">Valid claim triggers transfer. No human approval needed. Ever.</div></div>
+    </div>
+  </div>
+  <footer class="footer">
+    <span class="footer-txt" style="font-weight:700;color:var(--txt2);">Skyde</span>
+    <span class="footer-txt">GenLayer Testnet Bradbury</span>
+  </footer>
+</div>
+
+<!-- POOLS -->
+<div id="page-pools" class="page-section">
+  <div class="inner-page">
+    <div class="page-head">
+      <h2>Liquidity Pools</h2>
+      <p>Stake GEN to back policies and earn premiums proportionally.</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-cell"><div class="metric-lbl">Pool Balance</div><div class="metric-val" id="pool-balance-wei">Loading<small> GEN</small></div></div>
+      <div class="metric-cell"><div class="metric-lbl">Free Liquidity</div><div class="metric-val" id="pool-free-wei">Loading<small> GEN</small></div></div>
+      <div class="metric-cell"><div class="metric-lbl">Policies Issued</div><div class="metric-val" id="pool-policies">Loading</div></div>
+      <div class="metric-cell"><div class="metric-lbl">Premiums Collected</div><div class="metric-val" id="pool-premiums">Loading<small> GEN</small></div></div>
+      <div class="metric-cell"><div class="metric-lbl">Claims Paid</div><div class="metric-val" id="pool-claims">Loading<small> GEN</small></div></div>
+      <div class="metric-cell"><div class="metric-lbl">Human Involvement</div><div class="metric-val">0<small> sec</small></div></div>
+    </div>
+    <div style="text-align:center;padding:8px 0 16px;">
+      <button onclick="window.location='/app'" style="font-size:13px;font-weight:700;color:#f8f5ee;background:#1a3a2e;padding:11px 28px;border-radius:7px;border:none;cursor:pointer;">Open App to Stake</button>
+    </div>
+  </div>
+</div>
+
+<!-- POLICIES -->
+<div id="page-policies" class="page-section">
+  <div class="policies-wrap">
+    <div class="page-head">
+      <h2>Policies</h2>
+      <p>All active and settled policies issued on Skyde.</p>
+    </div>
+    <div id="total-policies-count" style="font-size:11px;color:var(--txt3);margin-bottom:16px;"></div>
+    <div id="policies-list">
+      <div class="policy-empty">
+        <i class="ti ti-shield-off"></i>
+        <div class="policy-empty-title">No policies yet</div>
+        <div class="policy-empty-desc">Policies purchased in the app will appear here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOCS -->
+<div id="page-docs" class="page-section">
+  <div class="docs-wrap">
+    <div class="docs-sidebar">
+      <div class="docs-sidebar-label">Overview</div>
+      <div class="docs-nav-item active" onclick="showDoc('overview')"><i class="ti ti-book"></i>What is Skyde?</div>
+      <div class="docs-nav-item" onclick="showDoc('howit')"><i class="ti ti-bulb"></i>How it works</div>
+      <div class="docs-nav-item" onclick="showDoc('quickstart')"><i class="ti ti-rocket"></i>Quick start</div>
+      <div class="docs-sidebar-label">Protocol</div>
+      <div class="docs-nav-item" onclick="showDoc('policies')"><i class="ti ti-file-text"></i>Policies</div>
+      <div class="docs-nav-item" onclick="showDoc('claims')"><i class="ti ti-shield-check"></i>Filing claims</div>
+      <div class="docs-nav-item" onclick="showDoc('pools')"><i class="ti ti-chart-bar"></i>Liquidity pools</div>
+      <div class="docs-sidebar-label">Reference</div>
+      <div class="docs-nav-item" onclick="showDoc('contract')"><i class="ti ti-code"></i>Contract API</div>
+      <div class="docs-nav-item" onclick="showDoc('ai')"><i class="ti ti-brain"></i>AI consensus</div>
+    </div>
+    <div class="docs-content" id="docs-content"></div>
+  </div>
+</div>
+
+<script>
+// ── Theme - dark by default for new users ─────────────────────────────────────
+(function() {
+  var saved = localStorage.getItem('skyde-theme');
+  if (saved === null) {
+    localStorage.setItem('skyde-theme', 'dark');
+    saved = 'dark';
+  }
+  if (saved === 'dark') {
+    document.body.classList.add('dark');
+    var icon = document.getElementById('theme-icon');
+    if (icon) icon.className = 'ti ti-moon';
+  }
+})();
+
+function toggleTheme() {
+  var isDark = document.body.classList.toggle('dark');
+  document.getElementById('theme-icon').className = isDark ? 'ti ti-moon' : 'ti ti-sun';
+  localStorage.setItem('skyde-theme', isDark ? 'dark' : 'light');
+}
+
+// ── Nav ────────────────────────────────────────────────────────────────────────
+function toggleMobMenu() {
+  document.getElementById('mob-menu').classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+  var menu = document.getElementById('mob-menu');
+  var btn = document.getElementById('mob-btn');
+  if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+    menu.classList.remove('open');
+  }
+});
+
+var currentDoc = 'overview';
+var _isPopState = false;
+
+function showPage(page, pushState) {
+  document.querySelectorAll('.page-section').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('page-' + page).classList.add('active');
+  window.scrollTo(0, 0);
+  if (!_isPopState && pushState !== false) {
+    if (page === 'home') {
+      history.pushState({ page: 'home' }, '', window.location.pathname);
+    } else {
+      history.pushState({ page: page }, '', '#' + page);
+    }
+  }
+  if (page === 'docs') {
+    setTimeout(function() { showDoc(currentDoc || 'overview', false); }, 10);
+  }
+  if (page === 'pools') {
+    loadPoolStats();
+  }
+}
+
+// Handle browser back/forward
+window.addEventListener('popstate', function(e) {
+  _isPopState = true;
+  var state = e.state;
+  if (state && state.page) {
+    showPage(state.page, false);
+  } else {
+    var hash = window.location.hash.replace('#', '');
+    if (hash.startsWith('docs-')) {
+      var docKey = hash.replace('docs-', '');
+      document.querySelectorAll('.page-section').forEach(function(s) { s.classList.remove('active'); });
+      document.getElementById('page-docs').classList.add('active');
+      showDoc(docKey, false);
+    } else if (hash && ['home','pools','docs'].includes(hash)) {
+      showPage(hash, false);
+    } else {
+      showPage('home', false);
+    }
+  }
+  _isPopState = false;
+});
+
+// ── Chain reads ────────────────────────────────────────────────────────────────
+var CONTRACT_ADDRESS = '0x7Bd32394fbab5346894aC2489191E3551E26BCD5';
+var RPC_URL = 'https://rpc-bradbury.genlayer.com';
+
+// Build GenLayer calldata with correct RLP list length prefix
+function buildCalldata(methodName, args) {
+  // Inner payload: 97 0e + 06 + 'method' + 't' + methodName + args + 00
+  var inner = [0x97, 0x0e, 0x06,
+    0x6d,0x65,0x74,0x68,0x6f,0x64, // 'method'
+    0x74 // 't'
+  ];
+  for (var i = 0; i < methodName.length; i++) inner.push(methodName.charCodeAt(i));
+  for (var j = 0; j < args.length; j++) {
+    var a = args[j], len = a.length;
+    inner.push((len>>24)&0xff, (len>>16)&0xff, (len>>8)&0xff, len&0xff);
+    for (var k = 0; k < a.length; k++) inner.push(a.charCodeAt(k));
+  }
+  inner.push(0x00);
+  // RLP list prefix: 0xc0 + inner.length (works for payloads up to 55 bytes)
+  var all = [0xc0 + inner.length].concat(inner);
+  return '0x' + all.map(function(b) { return b.toString(16).padStart(2,'0'); }).join('');
+}
+
+async function fetchFromChain(methodName, args) {
+  try {
+    var calldata = buildCalldata(methodName, args || []);
+    var res = await fetch(RPC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0', id: 1, method: 'gen_call',
+        params: [{ type: 'read', to: CONTRACT_ADDRESS, from: '0x0000000000000000000000000000000000000000', data: calldata, transaction_hash_variant: 'latest-nonfinal' }]
+      })
+    });
+    var json = await res.json();
+    if (json.error || !json.result || !json.result.data) return null;
+    var hex = json.result.data.startsWith('0x') ? json.result.data.slice(2) : json.result.data;
+    var bytes = new Uint8Array(hex.match(/.{1,2}/g).map(function(b) { return parseInt(b, 16); }));
+    var text = new TextDecoder().decode(bytes);
+    var start = Math.min(
+      text.indexOf('{') === -1 ? Infinity : text.indexOf('{'),
+      text.indexOf('[') === -1 ? Infinity : text.indexOf('[')
+    );
+    if (start === Infinity) return null;
+    var parsed = JSON.parse(text.slice(start));
+    if (typeof parsed === 'string') {
+      try { parsed = JSON.parse(parsed); } catch(e) {}
+    }
+    return parsed;
+  } catch(e) {
+    console.error('fetchFromChain error:', e.message);
+    return null;
+  }
+}
+
+// ── Pool stats ─────────────────────────────────────────────────────────────────
+function updateStats(stats) {
+  var toGen = function(wei) { return (Number(wei) / 1e18).toFixed(2); };
+  var tvl = toGen(stats.pool_balance_wei || 0);
+  var free = toGen(stats.free_liquidity_wei || 0);
+  var policies = Number(stats.total_policies_issued || 0);
+  var claimsPaid = toGen(stats.total_claims_paid_wei || 0);
+  var premiums = toGen(stats.total_premiums_collected_wei || 0);
+
+  var ids = {
+    'pool-tvl': tvl + ' GEN',
+    'pool-free': free + ' GEN',
+    'stat-policies': String(policies),
+    'pool-balance-wei': tvl,
+    'pool-free-wei': free,
+    'pool-policies': String(policies),
+    'pool-premiums': premiums,
+    'pool-claims': claimsPaid,
+  };
+  Object.keys(ids).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = ids[id];
+  });
+}
+
+async function loadPoolStats() {
+  try {
+    var raw = localStorage.getItem('skyde-pool-stats');
+    if (raw) updateStats(JSON.parse(raw));
+  } catch(e) {}
+  var stats = await fetchFromChain('get_pool_stats', []);
+  if (stats) {
+    localStorage.setItem('skyde-pool-stats', JSON.stringify(stats));
+    updateStats(stats);
+  }
+}
+
+// ── Policies ───────────────────────────────────────────────────────────────────
+
+async function renderPolicies() {
+  var list = document.getElementById('policies-list');
+  var counter = document.getElementById('total-policies-count');
+  if (list) list.innerHTML = '<div class="policy-empty"><i class="ti ti-loader"></i><div class="policy-empty-title">Loading policies...</div></div>';
+
+  // Try all localStorage keys - the app caches policies under skyde-policies-{contractSuffix}-{wallet}
+  var allPolicies = [];
+  var contractSuffix = CONTRACT_ADDRESS.slice(-6).toLowerCase();
+  for (var k = 0; k < localStorage.length; k++) {
+    var key = localStorage.key(k);
+    if (key && key.indexOf('skyde-policies-' + contractSuffix) === 0) {
+      try {
+        var cached = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(cached)) allPolicies = allPolicies.concat(cached);
+      } catch(e) {}
+    }
+  }
+
+  // Deduplicate by policy_id
+  var seen = {};
+  allPolicies = allPolicies.filter(function(p) {
+    if (!p.policy_id || seen[p.policy_id]) return false;
+    seen[p.policy_id] = true;
+    return true;
+  });
+
+  // Sort newest first
+  allPolicies.sort(function(a, b) {
+    return (b.policy_id || '').localeCompare(a.policy_id || '');
+  });
+
+  // Get total from chain for the count display
+  var stats = await fetchFromChain('get_pool_stats', []);
+  var total = stats ? Number(stats.total_policies_issued) : allPolicies.length;
+  if (counter && total > 0) counter.textContent = total + ' ' + (total === 1 ? 'policy' : 'policies') + ' on record';
+
+  // If no cached policies, try fetching from chain
+  if (!allPolicies.length && total > 0) {
+    for (var i = total; i >= 1; i--) {
+      var policyId = 'SKD-' + String(i).padStart(6, '0');
+      if (list) list.innerHTML = '<div class="policy-empty"><div class="policy-empty-title">Loading ' + policyId + '...</div></div>';
+      var p = await fetchFromChain('get_policy', [policyId]);
+      if (p && typeof p === 'object') allPolicies.push(p);
+    }
+  }
+
+  if (!allPolicies.length) {
+    if (list) list.innerHTML = '<div class="policy-empty"><i class="ti ti-shield-off"></i><div class="policy-empty-title">No policies yet</div><div class="policy-empty-desc">Policies purchased in the app will appear here once the app cache loads.</div></div>';
+    return;
+  }
+
+  if (list) list.innerHTML = allPolicies.map(function(p) {
+    var statusClass = 'policy-status-active';
+    var statusLabel = 'ACTIVE';
+    if (p.status === 'claimed') { statusClass = 'policy-status-claimed'; statusLabel = 'PAID OUT'; }
+    else if (p.status === 'denied') { statusClass = 'policy-status-denied'; statusLabel = 'DENIED'; }
+    else if (p.status === 'approved') { statusClass = 'policy-status-claimed'; statusLabel = 'APPROVED'; }
+    var payoutWei = p.payout_amount_wei || p.payout_amount || '0';
+    var premiumWei = p.premium_paid_wei || p.premium_paid || '0';
+    var payout = (Number(payoutWei) / 1e18).toFixed(4);
+    var premium = (Number(premiumWei) / 1e18).toFixed(4);
+    var reasoning = '';
+    if (p.claim_reason) {
+      var parts = p.claim_reason.split('|');
+      var r = parts.find(function(s) { return s.indexOf('Reasoning') !== -1; });
+      reasoning = r ? r.replace('Reasoning:', '').trim() : p.claim_reason.slice(0, 140);
+    }
+    return '<div class="policy-row">' +
+      '<div>' +
+        '<div class="policy-flight">' + (p.flight_number || '') + ' &nbsp;&middot;&nbsp; ' + (p.origin || '?') + ' &rarr; ' + (p.destination || '?') + ' &nbsp;&middot;&nbsp; ' + (p.flight_date || '') + '</div>' +
+        '<div class="policy-meta">' + (p.policy_id || '') + ' &nbsp;&middot;&nbsp; ' + (p.delay_threshold_minutes || '') + ' min threshold &nbsp;&middot;&nbsp; Premium: ' + premium + ' GEN &nbsp;&middot;&nbsp; Coverage: ' + payout + ' GEN</div>' +
+        (reasoning ? '<div class="policy-meta" style="margin-top:4px;font-style:italic;color:var(--txt2);">' + reasoning + '</div>' : '') +
+      '</div>' +
+      '<span class="' + statusClass + '">' + statusLabel + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+// ── Docs ───────────────────────────────────────────────────────────────────────
+var DOCS = {
+  overview: '<div class="doc-tag"><i class="ti ti-book"></i> Overview</div><div class="doc-card"><div class="doc-title">What is Skyde?</div><div class="doc-body"><p>Skyde is an AI-governed flight insurance protocol built on <strong>GenLayer</strong>, the first blockchain that lets smart contracts read from the internet and run LLM inference onchain. Skyde removes every traditional insurance intermediary: no adjusters, no brokers, no approval queues.</p><p>When you file a claim, a GenLayer Intelligent Contract fetches live flight data from a real-time aviation data source, passes it alongside your policy terms to an LLM, and 5 independent validator nodes reach consensus on the verdict. If the flight met your delay threshold, GEN transfers to your wallet automatically. The entire process is onchain, transparent, and trustless.</p><p>Skyde is live on <strong>GenLayer Testnet Bradbury</strong> (Chain ID: 4221). All policies, claims, and pool activity are verifiable on the public explorer at <code>explorer-bradbury.genlayer.com</code>.</p></div></div><div class="doc-card"><div class="doc-title">Key properties</div><div class="doc-body"><h3>Trustless adjudication</h3><p>Claims are evaluated by an LLM running inside GenLayer\'s consensus mechanism. No single party controls the outcome. All 5 validators must independently agree.</p><h3>Plain-English policies</h3><p>Policy terms are written in natural language. The AI reads your exact words and applies them to real flight data. No oracle feeds, no rigid rule engines.</p><h3>Automatic settlement</h3><p>Approved claims trigger immediate token transfer. No waiting for a human to review. No claim forms. No callbacks.</p><h3>Transparent risk pools</h3><p>LP deposits, policy coverage, and claim payouts are all verifiable onchain. The 20% reserve buffer ensures pool solvency at all times.</p></div></div>',
+  howit: '<div class="doc-tag"><i class="ti ti-arrows-exchange"></i> How it works</div><div class="doc-card"><div class="doc-title">The full flow</div><div class="doc-body"><h3>1. Liquidity providers stake GEN</h3><p>LPs deposit GEN tokens into the flight delay pool via <code>fund_pool()</code>. This creates the capital base that backs all policies. LPs earn premiums from policies sold against their liquidity.</p><h3>2. Policyholders buy coverage</h3><p>Users call <code>create_policy()</code> with flight details: flight number, date, origin, destination, delay threshold, and plain-English policy terms. They pay a GEN premium. The policy is stored onchain with a dynamic coverage multiplier.</p><h3>3. Claim is filed</h3><p>After a flight, the policyholder calls <code>file_claim(policy_id)</code>. This triggers a non-deterministic block inside the Intelligent Contract.</p><h3>4. AI evaluates in consensus</h3><p>Each of the 5 GenLayer validators independently fetches live flight data, constructs a prompt with the policy terms and flight record, runs LLM inference, and returns a verdict as JSON. The validators then reach strict equality consensus.</p><h3>5. Settlement</h3><p>If the verdict is <code>valid</code>, GEN is transferred to the policyholder automatically. If <code>denied</code>, the policy is marked denied. If <code>inconclusive</code>, the policy stays active and can be retried.</p></div></div>',
+  quickstart: '<div class="doc-tag"><i class="ti ti-rocket"></i> Quick start</div><div class="doc-card"><div class="doc-title">Get started in 3 steps</div><div class="doc-body"><h3>Step 1: Connect your wallet</h3><p>Open the <a href="/app" style="color:#c8a96e">Skyde app</a> and connect any EVM-compatible wallet. Supported wallets include MetaMask, Rabby, Zerion, OKX Wallet, Trust Wallet, and Coinbase Wallet. The app will automatically prompt you to add or switch to GenLayer Testnet Bradbury (Chain ID: 4221).</p><h3>Step 2: Get testnet GEN</h3><p>Visit the GenLayer faucet at <code>testnet-faucet.genlayer.foundation</code> and request free testnet GEN tokens. You will need at least 0.005 GEN to buy a policy.</p><h3>Step 3: Buy a policy</h3><p>Go to the Buy Policy tab. Enter a flight number (e.g. <code>DL341</code>), your flight date (tomorrow or later), your delay threshold in minutes, and a plain-English description of your terms. Send your GEN premium and wait for the transaction to finalize.</p></div></div>',
+  policies: '<div class="doc-tag"><i class="ti ti-shield"></i> Policies</div><div class="doc-card"><div class="doc-title">Policy structure</div><div class="doc-body"><p>Each policy is stored as a JSON object in the contract\'s <code>TreeMap</code> state. Policies are identified by sequential IDs in the format <code>SKD-000001</code>.</p><h3>Coverage multiplier</h3><p><code>60 min threshold</code> 10x payout<br/><code>90 min threshold</code> 15x payout<br/><code>120 min threshold</code> 20x payout<br/><code>180 min threshold</code> 25x payout</p><h3>Same-day restriction</h3><p>Policies can only be purchased for flights departing tomorrow or later. This restriction is enforced both in the app and at the contract level.</p></div></div>',
+  claims: '<div class="doc-tag"><i class="ti ti-file-check"></i> Claims</div><div class="doc-card"><div class="doc-title">Filing a claim</div><div class="doc-body"><p>Claims can only be filed by the original policyholder. The policy must be in <code>active</code> status.</p><h3>Verdict types</h3><p><code>valid</code> Delay threshold was met. Payout queued, collect from dashboard.<br/><code>denied</code> Flight did not meet the threshold. Policy is closed.<br/><code>inconclusive</code> Insufficient data. Policy stays active. You can retry.</p><h3>Best practices</h3><p>File your claim a few minutes before takeoff, during the flight, or shortly after landing. Write specific policy terms. The AI reads them literally.</p></div></div>',
+  pools: '<div class="doc-tag"><i class="ti ti-pool"></i> Liquidity pools</div><div class="doc-card"><div class="doc-title">Being a liquidity provider</div><div class="doc-body"><p>LPs provide the capital that backs insurance policies. In exchange, they earn the premiums paid by policyholders.</p><h3>Reserve ratio</h3><p>The protocol maintains a 20% reserve buffer above all active coverage obligations.</p><h3>Earning premiums</h3><p>Every time a policy is purchased, the premium is distributed proportionally across all active LPs based on their share of the pool.</p><h3>Withdrawals</h3><p>LPs can withdraw their stake at any time up to the lesser of their staked amount or the pool\'s free liquidity.</p></div></div>',
+  contract: '<div class="doc-tag"><i class="ti ti-code"></i> Smart contract</div><div class="doc-card"><div class="doc-title">Contract reference</div><div class="doc-body"><p>Deployed on GenLayer Testnet Bradbury.</p><h3>Write methods</h3><p><code>fund_pool()</code> Stakes GEN into the pool.<br/><code>withdraw_liquidity(amount_wei)</code> Withdraws staked GEN.<br/><code>claim_earnings()</code> Claims accumulated premium earnings.<br/><code>create_policy(...)</code> Creates a new insurance policy.<br/><code>file_claim(policy_id)</code> Triggers AI evaluation.<br/><code>collect_payout(policy_id)</code> Collects an approved payout.</p><h3>Read methods</h3><p><code>get_pool_stats()</code> Returns pool metrics.<br/><code>get_policy(policy_id)</code> Returns full policy object.<br/><code>get_policies_by_holder(address)</code> Returns list of policy IDs.</p><h3>Network</h3><p>Chain ID: <code>4221</code> GenLayer Testnet Bradbury<br/>RPC: <code>https://rpc-bradbury.genlayer.com</code></p></div></div>',
+  ai: '<div class="doc-tag"><i class="ti ti-brain"></i> AI adjudication</div><div class="doc-card"><div class="doc-title">How the AI evaluates claims</div><div class="doc-body"><p>Skyde uses GenLayer\'s <code>gl.eq_principle.strict_eq</code> consensus mechanism. All 5 validator nodes must independently run the same non-deterministic function and return byte-identical results.</p><h3>The evaluate_claim function</h3><p>1. Calls <code>gl.nondet.web.render()</code> to fetch live flight data.<br/>2. Constructs a prompt with your policy terms and the flight data.<br/>3. Calls <code>gl.nondet.exec_prompt()</code> to run LLM inference.<br/>4. Returns a JSON verdict with fields: <code>verdict</code>, <code>delay_minutes</code>, <code>threshold_met</code>, <code>reasoning</code>.</p><h3>LLM independence</h3><p>Each validator runs a different LLM (Claude, GPT, Gemini, Qwen, etc.). The strict equality requirement means the claim verdict must be robust enough that multiple different AI models reach the same conclusion from the same data.</p></div></div>'
+};
+
+function showDoc(key, pushState) {
+  document.querySelectorAll('.docs-nav-item').forEach(function(el) {
+    el.classList.toggle('active', el.getAttribute('onclick') === "showDoc('" + key + "')");
+  });
+  var el = document.getElementById('docs-content');
+  if (el) el.innerHTML = DOCS[key] || DOCS['overview'];
+  currentDoc = key;
+  if (!_isPopState && pushState !== false) {
+    history.pushState({ page: 'docs', doc: key }, '', '#docs-' + key);
+  }
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() {
+  loadPoolStats();
+  var hash = window.location.hash.replace('#', '');
+  if (hash.startsWith('docs-')) {
+    var docKey = hash.replace('docs-', '');
+    document.querySelectorAll('.page-section').forEach(function(s) { s.classList.remove('active'); });
+    document.getElementById('page-docs').classList.add('active');
+    currentDoc = docKey;
+    history.replaceState({ page: 'docs', doc: docKey }, '', '#docs-' + docKey);
+    setTimeout(function() { showDoc(docKey, false); }, 10);
+  } else if (hash && ['home','pools','docs'].includes(hash)) {
+    history.replaceState({ page: hash }, '', '#' + hash);
+    showPage(hash, false);
+  } else {
+    history.replaceState({ page: 'home' }, '', window.location.pathname);
+    showPage('home', false);
+  }
+});
+</script>
+
+</body>
+</html>
